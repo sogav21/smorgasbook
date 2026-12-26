@@ -4,7 +4,9 @@ A home for a family's recipes. Everyone has their own private cookbook, families
 
 It is designed to run on Vercel or in Docker, with your choice of database, scan storage and AI model, including free and local ones.
 
-**Status: specification.** Nothing is built on this branch yet. The spec is agreed in this order, and each part depends on the one before:
+**Status: specification, before the first release (0.1.0).** Nothing is built on this branch yet. The app will be in beta until 1.0.0, so 0.x releases may bring breaking changes, but never lost recipes.
+
+The spec is agreed in this order, and each part depends on the one before:
 
 1. [Requirements](docs/spec/1-requirements.md): what it does, and how we know it works
 2. [Architecture](docs/spec/2-architecture.md): how it is put together

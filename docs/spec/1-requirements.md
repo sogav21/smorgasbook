@@ -124,9 +124,9 @@ There are three kinds of help, shown differently because they deserve different 
 | HOST-7 | Can run with no outside service | Docker with SQLite, a local folder and a local model needs no outside account |
 | HOST-8 | Limit AI use | The host can set how many imports each person may run per day, because the host pays |
 
-#### What the MVP supports
+#### What the beta supports
 
-| | In the MVP | Planned, not built |
+| | In the beta | Planned, not built |
 |---|---|---|
 | **Database** | Postgres, SQLite | DynamoDB, MySQL |
 | **Scans** | Vercel Blob, S3-compatible (AWS S3, Cloudflare R2, MinIO), local folder | Google Cloud Storage, Azure Blob |
@@ -144,29 +144,40 @@ Two or more real choices in each row show that the design is extendible. A plann
 | QUA-4 | One import holds up to 10 files and 22 MB |
 | QUA-5 | An import finishes within 5 minutes on a hosted model; a local model may take longer on a home server |
 
-## Not in version 1
+## Not planned for the cookbook releases
 
 Importing from web links, meal planning and shopping lists (see the roadmap), nutrition, scaling quantities, comments and ratings, offline use, sign-in with Google or similar, email messages, public sign-up, keeping copied recipes in step, a full history of edits, and plugins installed while the app is running.
 
 ## Roadmap
 
-Only version 1 is specified here. Each later version gets its own requirements before it is built.
+The app is in **beta** until 1.0.0, which is a long way off. The first release is 0.1.0. Any 0.x release may bring breaking changes, within the limits in [Development practices](3-development.md#releases).
 
-| Version | Delivers | Brought over from Meal Pilot |
-|---|---|---|
-| **1. Cookbook** | Everything in this document | Nothing |
-| **2. Weekly plan and shopping list** | A family chooses its meals for the week, and the app gathers the ingredients into a shared checklist | Weekly plan and grocery list rules |
-| **3. Suggestions** | Meal ideas based on likes, dislikes and dietary needs | Preference and suggestion rules |
-| **Later, if wanted** | Tracking what is in the pantry | Pantry rules |
+| Release | Delivers |
+|---|---|
+| **0.1.0** | Accounts, personal and family cookbooks, handwritten recipes, download and restore |
+| **0.2.0** | Share links, the guest page and printing |
+| **0.3.0** | Original scans attached to recipes |
+| **0.4.0** | Import from photos and PDFs |
+| **0.5.0** | Search and tags |
+| **0.6.0** | Estimates for old measures, and US and metric amounts |
+| **0.7.0** | Old package sizes, and suggestions for missing times |
+| **After that** | Weekly plan and shopping list, then meal suggestions, then perhaps the pantry |
+| **1.0.0** | No new features: a promise of stability |
 
-[Meal Pilot](https://github.com/thedude459/meal-pilot) is an earlier project with these planning rules but no screens or accounts. Its rules, their tests and its feature specs are the starting point for versions 2 and 3. Its recipes, family members, API and database code are replaced by this app's. It is archived once the useful parts are here.
+The order matters more than the numbers, which may shift. This document specifies the releases up to 0.7.0. The planning features get their own requirements before they are built.
 
-What version 2 has to solve:
+**1.0.0 is ready when** several families have used the app for months, at least one of them not ours; upgrades have gone smoothly for several releases in a row; the settings, download format and adapter ports have stopped changing; and access rules have had an independent security review.
+
+### Meal planning
+
+[Meal Pilot](https://github.com/thedude459/meal-pilot) is an earlier project with these planning rules but no screens or accounts. Its rules, their tests and its feature specs are the starting point. Its recipes, family members, API and database code are replaced by this app's. It is archived once the useful parts are here.
+
+What the weekly plan and shopping list have to solve:
 
 - **Amounts.** Meal Pilot needs a number, a unit and a name for each ingredient; this app keeps the line as written. The written line stays the real recipe, and amounts for planning are worked out from it, for a person to correct.
 - **Units.** Meal Pilot reports a conflict when units differ, such as cups and grams. Adding them up needs conversion.
 
-For version 3, the app must never promise that a recipe is safe for someone with an allergy, because its tags could be wrong.
+Meal suggestions must never promise that a recipe is safe for someone with an allergy, because its tags could be wrong.
 
 ## Decisions
 
@@ -177,7 +188,8 @@ Settled:
 | Public project, MIT license | Simplest for others to use |
 | Database, scan storage and AI model are the host's choice | One app fits Vercel, Docker and more |
 | A host runs it for people they invite | No strangers to moderate or pay AI costs for |
-| Meal planning joins this app after version 1 | It needs the same families and recipes; two apps would mean two sign-ins and constant syncing |
+| Start at 0.1.0 and stay in beta until 1.0.0 | Real use will teach us things, and we want room to change |
+| Meal planning joins this app after the cookbook releases | It needs the same families and recipes; two apps would mean two sign-ins and constant syncing |
 | Every family member can edit every family recipe | It is the family's cookbook |
 | Old wording is kept, with estimates beside it | The family wants its own recipe, but new cooks need help reading it |
 | Copies, not links, between cookbooks | A personal recipe can never be changed by someone else, and a family keeps its recipes when a person leaves. The cost is making a correction twice |
@@ -187,5 +199,5 @@ Still open. The spec assumes the recommended answer to each.
 
 | # | Question | Recommended | Alternative |
 |---|---|---|---|
-| D1 | Is SQLite the right second database for the MVP? | Yes: Docker then needs only one container | DynamoDB instead, which suits AWS but adds setup and cost to test |
-| D2 | Is anything on the "not in version 1" list essential? | No | Name it and it moves into the tables above |
+| D1 | Is SQLite the right second database to start with? | Yes: Docker then needs only one container | DynamoDB instead, which suits AWS but adds setup and cost to test |
+| D2 | Is anything on the "not planned" list essential? | No | Name it and it moves into the tables above |

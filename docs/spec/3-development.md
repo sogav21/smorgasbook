@@ -10,7 +10,7 @@ Status: **draft, waiting for approval of the architecture**
 
 ## Workflow
 
-- `main` is what the family uses. Vercel deploys it on every merge.
+- `main` holds finished work that may not be released yet. Families run releases, not `main`.
 - Work happens on short branches, each with a pull request.
 - The owner reviews and squash-merges on GitHub. Nobody else merges.
 - The repository is public, so it never holds family recipes, real scans, passwords or keys. Test files are made up for the purpose, and secret scanning is on.
@@ -30,7 +30,7 @@ Automated tests use real Postgres and SQLite, a local S3-compatible server, and 
 
 The browser tests run on two setups: Postgres with S3-compatible storage, and SQLite with a local folder.
 
-Stand-ins cannot show how well handwriting is read. Before release, import at least five of the hardest real cards with one paid and one free model, and check every quantity. The README lists the models tried and how they did.
+Stand-ins cannot show how well handwriting is read. Before 0.4.0, and whenever the reader changes, import at least five of the hardest real cards with one paid and one free model, and check every quantity. The README lists the models tried and how they did.
 
 ## Every pull request must pass
 
@@ -57,18 +57,40 @@ Each entry in the lists needs the words it matches, an amount or a range, and a 
 
 An adapter needs someone to maintain it. If it cannot be tested automatically, as with Vercel Blob, that person also checks it by hand before each release.
 
+## Releases
+
+Versions follow [semantic versioning](https://semver.org). The first release is 0.1.0, and everything before 1.0.0 is beta.
+
+| Change | Example | May break things? |
+|---|---|---|
+| Patch | 0.1.0 to 0.1.1 | No. Fixes only |
+| Minor, during beta | 0.1.1 to 0.2.0 | Yes, listed under **Breaking changes** |
+| Major, from 1.0.0 | 1.4.0 to 2.0.0 | Yes. Minor releases no longer can |
+
+Beta means settings, ports, web addresses and screens may change. **It never means losing recipes:**
+
+- A database upgrade runs by itself and keeps every recipe, or stops and changes nothing.
+- Each release is tested by upgrading a filled cookbook from the previous minor release, on every supported database.
+- A download from any earlier release can always be restored in a newer one.
+- Every breaking change comes with steps to follow, and the notes remind hosts to download their cookbooks first.
+- Share links keep working. If that is ever impossible, the notes say so first.
+
+Hosts upgrade one minor release at a time. Only the latest release gets fixes during beta.
+
+A release is a Git tag, a GitHub release with notes from `CHANGELOG.md`, marked as a pre-release, and a Docker image with the same version. The `release` branch moves to the new tag, and Vercel deploys from that branch, so merging to `main` changes nothing for a family. The app shows its version and the word "beta" to the host.
+
 ## Build order
 
-| Step | Delivers | Requirements |
+| Release | Delivers | Requirements |
 |---|---|---|
-| 1 | Accounts, personal cookbooks and handwritten recipes on Postgres and SQLite, running on Vercel and Docker | ACC-1 to 6, SHR-1, BOOK-1 to 3, 10, HOST-1, 2, 5, 6 |
-| 2 | Families and copying between cookbooks | FAM-1 to 5, SHR-2 to 4 |
-| 3 | Share links and the guest page, with printing | SHR-5 to 7, 9, BOOK-7 |
-| 4 | Attaching scans, on all three storage choices | BOOK-6, HOST-3, IMP-9, SHR-8 |
-| 5 | Import and checking, with Anthropic and OpenAI-compatible models | IMP-1 to 8, 10, HOST-4, 7, 8 |
-| 6 | Estimates, suggestions and conversions | EST-1 to 10 |
-| 7 | Search, tags, download and restore, accessibility check, test with real cards | BOOK-4, 5, 8, 9, QUA-1 to 5 |
+| 0.1.0 | Accounts, personal and family cookbooks, copying, handwritten recipes, download and restore, on Postgres and SQLite, running on Vercel and Docker | ACC-1 to 6, FAM-1 to 5, SHR-1 to 4, BOOK-1 to 3, 8 to 10, HOST-1, 2, 5, 6, QUA-1, 2 |
+| 0.2.0 | Share links, the guest page and printing | SHR-5 to 7, 9, BOOK-7 |
+| 0.3.0 | Attaching scans, on all three storage choices | SHR-8, BOOK-6, HOST-3, IMP-9 |
+| 0.4.0 | Import and checking, with Anthropic and OpenAI-compatible models, tested with real cards | IMP-1 to 8, 10, HOST-4, 7, 8, QUA-3 to 5 |
+| 0.5.0 | Search and tags | BOOK-4, 5 |
+| 0.6.0 | Estimates and conversions | EST-1 to 3, 5, 6, 9, 10 |
+| 0.7.0 | Package sizes and suggestions | EST-4, 7, 8 |
 
-The family can start using it after step 2, writing recipes by hand.
+Phone layout, accessibility and access tests are part of every release, not only the one that lists them. The download gains scans in 0.3.0.
 
-A step is done when its requirements have passing tests and it works on a real phone.
+A release is ready when its requirements have passing tests and it works on a real phone.

@@ -151,7 +151,7 @@ Hobby is enough for a family. Functions stop after 300 seconds, so large PDFs ar
 |---|---|
 | An estimate or suggestion is wrong | It is marked, checked by a person, and never replaces the written words |
 | A quantity is misread | Doubtful readings are listed, and a person checks against the original |
-| Supporting many services spreads effort thin | A small MVP set, and the rules in Development practices for adding more |
+| Supporting many services spreads effort thin | A small starting set, and the rules in Development practices for adding more |
 | Adapters drift apart | The shared contract suites |
 | A share link reaches the wrong person | It is read-only, hides scans by default, and can be turned off |
 | Someone sees a cookbook they should not | One access rule, with tests for every role and action |
