@@ -1,0 +1,33 @@
+:root {
+  --paper: #fbf7ee;
+  --ink: #2b2622;
+  --quiet: #6a5f55;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    1.125rem/1.6 Georgia,
+    "Times New Roman",
+    serif;
+}
+
+main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 4rem 1.25rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 9vw, 3rem);
+  line-height: 1.2;
+}
+
+.build {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
