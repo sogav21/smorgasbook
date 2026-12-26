@@ -121,7 +121,27 @@ Two or more real choices in each row show that the design is extendible. A plann
 
 ## Not in version 1
 
-Importing from web links, meal planning, shopping lists, nutrition, scaling quantities, comments and ratings, offline use, sign-in with Google or similar, email messages, public sign-up, keeping copied recipes in step, a full history of edits, and plugins installed while the app is running.
+Importing from web links, meal planning and shopping lists (see the roadmap), nutrition, scaling quantities, comments and ratings, offline use, sign-in with Google or similar, email messages, public sign-up, keeping copied recipes in step, a full history of edits, and plugins installed while the app is running.
+
+## Roadmap
+
+Only version 1 is specified here. Each later version gets its own requirements before it is built.
+
+| Version | Delivers | Brought over from Meal Pilot |
+|---|---|---|
+| **1. Cookbook** | Everything in this document | Nothing |
+| **2. Weekly plan and shopping list** | A family chooses its meals for the week, and the app gathers the ingredients into a shared checklist | Weekly plan and grocery list rules |
+| **3. Suggestions** | Meal ideas based on likes, dislikes and dietary needs | Preference and suggestion rules |
+| **Later, if wanted** | Tracking what is in the pantry | Pantry rules |
+
+[Meal Pilot](https://github.com/thedude459/meal-pilot) is an earlier project with these planning rules but no screens or accounts. Its rules, their tests and its feature specs are the starting point for versions 2 and 3. Its recipes, family members, API and database code are replaced by this app's. It is archived once the useful parts are here.
+
+What version 2 has to solve:
+
+- **Amounts.** Meal Pilot needs a number, a unit and a name for each ingredient; this app keeps the line as written. The written line stays the real recipe, and amounts for planning are worked out from it, for a person to correct.
+- **Units.** Meal Pilot reports a conflict when units differ, such as cups and grams. Adding them up needs conversion.
+
+For version 3, the app must never promise that a recipe is safe for someone with an allergy, because its tags could be wrong.
 
 ## Decisions
 
@@ -132,6 +152,7 @@ Settled:
 | Public project, MIT license | Simplest for others to use |
 | Database, scan storage and AI model are the host's choice | One app fits Vercel, Docker and more |
 | A host runs it for people they invite | No strangers to moderate or pay AI costs for |
+| Meal planning joins this app after version 1 | It needs the same families and recipes; two apps would mean two sign-ins and constant syncing |
 | Every family member can edit every family recipe | It is the family's cookbook |
 | Copies, not links, between cookbooks | A personal recipe can never be changed by someone else, and a family keeps its recipes when a person leaves. The cost is making a correction twice |
 | Only the host can create a password reset link | Whoever holds one could open that person's private cookbook, so family owners cannot |
