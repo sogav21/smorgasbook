@@ -49,4 +49,11 @@ Work on a short branch and keep to one purpose. Say what changed, why, which req
 
 ## Commands
 
-There is no code yet. The commands to run, test and check the app are added here with the first code in 0.1.0.
+Use Node.js 24.
+
+| Command | Does |
+|---|---|
+| `npm ci` | Installs exactly what the lock file lists |
+| `npm run dev` | Runs the app at http://localhost:3000 |
+| `npm run format` | Fixes layout |
+| `npm run check` | Runs every check that exists so far: layout, lint, types and build. Run it before each pull request |
