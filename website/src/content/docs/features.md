@@ -23,6 +23,13 @@ description: What Smorgasbook does today, and what is planned.
 - Everyone in a family can read, write and edit its recipes. Owners decide who is in it.
 - Copy a recipe from one cookbook to another.
 
+### Sharing
+
+- Send a link to one recipe or a whole cookbook. Whoever gets it can read without an account, and change nothing.
+- Guests get larger text and a print button.
+- Print a QR code, for example for a jar of jam.
+- Turn a link off at any time.
+
 ### Safekeeping
 
 - Download a cookbook as one web page that opens in any browser.
@@ -47,9 +54,6 @@ Run it on [Vercel](/smorgasbook/host/vercel/) or in [Docker](/smorgasbook/host/d
 
 These are plans, not promises, and the order can change.
 
-- An easier form for writing recipes
-- Links for sharing a recipe or cookbook with someone who has no account
-- Printing
 - Photos, and scans of the original cards
 - Reading recipes from photos and PDFs, with an AI model the host chooses
 - Search and tags

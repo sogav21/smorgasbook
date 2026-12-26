@@ -2,12 +2,18 @@ import { expect, test, type Page } from "@playwright/test";
 import { findPaths, heading, openAsNewPerson } from "./helpers";
 
 /** Pages that open for whoever holds the secret, so not about access. */
-const byLink = ["/join/[secret]", "/reset/[secret]"];
+const byLink = [
+  "/join/[secret]",
+  "/reset/[secret]",
+  "/shared/[secret]",
+  "/shared/[secret]/recipes/[recipeId]",
+];
 
 /** What only an owner of the family may open, not its other members. */
 const ownersOnly = [
   "/cookbooks/[cookbookId]/backup",
   "/cookbooks/[cookbookId]/download",
+  "/cookbooks/[cookbookId]/sharing/qr-code",
 ];
 
 const paths = findPaths().filter((path) => !byLink.includes(path));
@@ -70,7 +76,12 @@ async function startFamily(
   await owner.getByLabel("Title").fill("Secret test soup");
   await owner.getByRole("button", { name: "Save recipe" }).click();
   await expect(heading(owner)).toHaveText("Secret test soup");
-  return { familyId, cookbookId, recipeId: lastPart(owner) };
+  const recipeId = lastPart(owner);
+
+  await owner.goto(`/cookbooks/${cookbookId}/sharing`);
+  await owner.getByRole("button", { name: "Make a link" }).click();
+  await expect(owner.getByLabel("Link to pass on")).toBeVisible();
+  return { familyId, cookbookId, recipeId };
 }
 
 function lastPart(page: Page): string {
