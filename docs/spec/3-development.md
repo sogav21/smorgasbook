@@ -61,13 +61,47 @@ GitHub Actions runs them all, and Dependabot reports vulnerable packages.
 
 ## Code
 
-### Structure
+### Repository layout
 
-| Folder | Holds | May use |
-|---|---|---|
-| `core/` | Rules and ports, such as who may see a recipe | Nothing but itself and Zod |
-| `adapters/` | Databases, storage and AI models | `core/` |
-| `app/` | Pages, actions and routes | `core/`, and adapters only where they are chosen at start |
+One app in one package. A monorepo would add tooling with nothing to share between packages; if a phone app or a second program arrives, `core/` can become its own package.
+
+```text
+smorgasbook/
+├── src/
+│   ├── app/            Pages, actions and routes (Next.js)
+│   ├── ui/             Buttons, forms and layout used by more than one page
+│   ├── core/           The rules, grouped by subject
+│   │   ├── accounts/
+│   │   ├── families/
+│   │   ├── recipes/
+│   │   ├── sharing/
+│   │   ├── access.ts   Who may do what: the one place that decides
+│   │   ├── errors.ts   The kinds of expected error
+│   │   └── ports/      Data store, scan store, recipe reader
+│   ├── adapters/
+│   │   ├── data/       sql/ (shared queries), postgres/, sqlite/, memory/
+│   │   ├── scans/      vercel-blob/, s3/, folder/
+│   │   └── reader/     anthropic/, openai-compatible/
+│   └── config/         Reads and checks settings, then picks the adapters
+├── tests/
+│   ├── contract/       The shared suite for each port
+│   └── browser/        Playwright
+├── docker/             Dockerfile and Compose examples
+├── docs/               spec/, decisions/, hosting/
+└── .github/            Checks, and issue and pull request templates
+```
+
+- Folders appear when they have something in them, not before.
+- Files are grouped by subject, not by kind: no `utils/`, `helpers/` or `types/` folders that collect everything.
+- A unit test sits beside the file it tests, as `recipe.test.ts`.
+
+| Folder | May use |
+|---|---|
+| `core/` | Only itself and Zod |
+| `ui/` | Itself, and types from `core/` |
+| `adapters/` | `core/` |
+| `config/` | `core/` and `adapters/` |
+| `app/` | `core/`, `ui/` and `config/`, never an adapter directly |
 
 Dependencies point inward, and ESLint enforces it. Pages and routes stay thin: check the input, call a rule in `core/`, show the result.
 
@@ -76,17 +110,74 @@ Dependencies point inward, and ESLint enforces it. Pages and routes stay thin: c
 - Prefer the simplest code that meets the requirement. Do not build for a need nobody has yet.
 - Name things with the words in the spec: *cookbook*, *recipe*, *scan*, *member*, *guest*. One word per idea, everywhere.
 - One job per function and one idea per file. Rules are plain functions that do not read or write anything themselves.
-- Repeat something twice before sharing it. The wrong shared code costs more than a copy.
 - Comments say why, not what.
 - Leave code you touch a little better, but keep unrelated clean-up in its own pull request.
 
-### Safety
+### Avoiding duplicate code
 
-- Validate everything that arrives from a browser or an AI model.
-- Show people messages they can act on, and keep technical details in the logs. Never hide an error silently.
-- Never log recipes, scans, email addresses, passwords or link secrets.
+Look for an answer in this order, and stop at the first that works:
+
+1. Something already in this repository
+2. The language, the browser, Node.js or Next.js
+3. A library we already use
+4. A new, well-known library, if the problem is hard to get right
+5. Our own code
+
+**Always shared, from the first use:** access rules, input checks, error kinds, settings, and anything about security. Two versions of these would drift apart and become bugs.
+
+**Shared on the third use:** everything else. Two pieces of code that look alike today may change for different reasons, and the wrong shared code costs more than a copy.
+
+**Use a library, do not write our own,** for: encryption and password hashing (Node.js has both), reading and writing zip files, turning PDF pages into images, opening HEIC photos, and talking to databases, storage and AI services. **Write our own** when it is a few clear lines.
+
+A library used in several places is reached through one file of ours, so replacing it is one change.
+
+### Handling errors
+
+There are two kinds, handled differently:
+
+| | Expected | Unexpected |
+|---|---|---|
+| **Example** | Wrong password, recipe changed by someone else, AI model busy | A bug, or a database that is down |
+| **In code** | A named error from `core/errors.ts` | Anything else |
+| **The person sees** | What happened and what to do next | "Something went wrong", with a short code to pass to the host |
+| **The log gets** | Nothing, or one line | Full details beside the same code, without private data |
+
+The expected kinds are: *invalid input*, *not signed in*, *not found*, *changed by someone else*, *limit reached* and *service unavailable*. Each maps to one message style and one HTTP status, in one place.
+
+- **Not allowed looks like not found.** Otherwise the app would confirm that a private recipe exists.
+- **Adapters translate.** A Postgres or Anthropic error becomes one of ours at the edge, so the rest of the app never depends on a service's own errors.
+- **Every call to an outside service has a time limit.** Only the adapter retries, only for faults likely to pass, and only when repeating is harmless.
+- **Never lose what someone typed.** A failed save keeps the form filled in.
+- **Leave nothing half done.** Related changes succeed or fail together. A scan whose recipe was never saved is cleaned up later.
+- **Never hide an error.** An empty `catch` needs a comment saying why it is safe.
+- **Test the failures,** not only the successes.
+
+### Security
+
+We follow the [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) level 1 checklist, and record how each release meets it. The design is in [Architecture](2-architecture.md#security); these are the everyday rules.
+
+| Risk | Rule |
+|---|---|
+| Seeing someone else's recipes | Every request goes through `core/access.ts`. A new page or route needs an access test |
+| Stolen sign-ins | Cookies are unreadable by scripts and sent only over HTTPS. Signing in creates a new session |
+| Forged requests | Any change checks that it came from our own site |
+| Injected scripts | No raw HTML from recipes. A content security policy limits what a page can run |
+| Injected SQL | Values are always passed as parameters, never joined into a query |
+| Harmful uploads | Check size and real content, not the file name. Never trust or run a file |
+| Harmful restore files | Limit unpacked size and file count, and refuse paths that point outside the archive |
+| Tricks inside a scan | The AI model has no tools and no access to data. Its answer is checked like any other input |
+| Guessing | Limits on sign-in, invitations, resets, share links and imports |
+| Leaked secrets | Only in settings, never in code, logs, error messages or pages. The app refuses weak ones at start |
+| Risky dependencies | Lock file, Dependabot, and GitHub Actions pinned to exact versions |
+| The container | Runs without administrator rights and holds only what the app needs |
+
+Also:
+
+- Log security events, such as failed sign-ins, resets and removed members, without private data. Never log recipes, scans, email addresses, passwords or link secrets.
 - Send nothing home: no usage tracking.
-- Database changes live with their adapter and are safe to run twice. Previews must not use the family's real database.
+- Previews never use a family's real database.
+- A change to sign-in, access, links or uploads gets a security review of its own before merging.
+- Problems are reported privately, as `SECURITY.md` explains, and fixed before the details are published.
 
 ## Documentation
 
@@ -113,7 +204,7 @@ Anyone can suggest a feature by opening an issue. It is accepted when it fits th
 ## Adding a service
 
 1. Open an issue that says who needs it.
-2. Write one adapter for the port, and add it to the settings list.
+2. Write one adapter for the port, and add it in `config/`.
 3. Run the shared contract suite against it in CI.
 4. Document its settings and limits.
 
@@ -131,7 +222,7 @@ Versions follow [semantic versioning](https://semver.org). The first release is 
 
 Beta means settings, ports, web addresses and screens may change. **It never means losing recipes:**
 
-- A database upgrade runs by itself and keeps every recipe, or stops and changes nothing.
+- A database upgrade runs by itself and keeps every recipe, or stops and changes nothing. Its steps live with the adapter and are safe to run twice.
 - Each release is tested by upgrading a filled cookbook from the previous minor release, on every supported database.
 - A download from any earlier release can always be restored in a newer one.
 - Every breaking change comes with steps to follow, and the notes remind hosts to download their cookbooks first.
