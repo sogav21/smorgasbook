@@ -2,21 +2,59 @@
 
 Status: **draft, waiting for approval**
 
-## Purpose
+## Vision
 
-Family recipes live on cards, in scans and in PDFs. This app turns them into a cookbook the whole family can search and cook from, without losing the originals.
+> A home for a family's recipes. Everyone has their own private cookbook, families build shared ones together, and anyone can be given a recipe with just a link.
 
-It is a public, MIT-licensed project. Each family runs its own copy, on the services it prefers.
+Family recipes live on cards, in scans and in PDFs. This app turns them into cookbooks people can search and cook from, without losing the originals.
 
-**Who uses it:**
+It is a public, MIT-licensed project. A **host** runs a copy for the people they invite. There is no public sign-up.
 
-- **The family**, of mixed ages and comfort with technology, mostly on phones and often in a kitchen.
-- **The host**, who sets it up on Vercel, a home server or elsewhere, and chooses the database, storage and AI model.
-- **Contributors**, who add support for more services.
+## People
+
+| Who | What they can do |
+|---|---|
+| **Host** | Runs the site, chooses its services, manages accounts. Also has an account like anyone else |
+| **Person** | Has an account and a personal cookbook, can start a family, and can belong to several |
+| **Family member** | Adds, edits and deletes recipes in that family's cookbook |
+| **Family owner** | A member who also invites and removes people, and shares the whole cookbook |
+| **Guest** | Has a share link and no account. Reads, searches and prints |
+
+Many will be on phones, often in a kitchen, and some will not be comfortable with technology. Guests especially.
 
 ## What it must do
 
 Each requirement has an ID that tests and pull requests refer to.
+
+### Accounts and families
+
+| ID | Requirement | Done when |
+|---|---|---|
+| ACC-1 | Join by invitation only | Without a valid invitation link, nobody can create an account |
+| ACC-2 | Sign in with email and password | No email service is needed for this or anything else |
+| ACC-3 | Guessing is slowed down | Repeated wrong passwords are blocked for a while |
+| ACC-4 | Recover a forgotten password | The host creates a one-time reset link and passes it on |
+| ACC-5 | The first account is the host's | It can be created only with a setup code from the site's settings |
+| ACC-6 | Leave the site | A person can delete their account and personal cookbook; the host can remove an account |
+| FAM-1 | Start a family | Any person can, and becomes its owner |
+| FAM-2 | Invite to a family | An owner's link lets a new or existing person join; it works once and expires after 7 days |
+| FAM-3 | Belong to several families | Each family's cookbook is separate |
+| FAM-4 | Remove or leave | Access ends at once; recipes already in the family cookbook stay |
+| FAM-5 | Always have an owner | The last owner must hand over before leaving |
+
+### Cookbooks and sharing
+
+| ID | Requirement | Done when |
+|---|---|---|
+| SHR-1 | A personal cookbook is private | No other person or family owner can open it in the app |
+| SHR-2 | Any member can edit any recipe in the family cookbook | The recipe shows who added it and who last changed it |
+| SHR-3 | Put a personal recipe in a family cookbook | It is copied, with its scans and credit; later edits to either do not affect the other |
+| SHR-4 | Save a family recipe to a personal cookbook | Copied in the same way |
+| SHR-5 | Share one recipe by link | A guest opens it with no account. The person can do this for their own recipes, any member for the family's |
+| SHR-6 | Share a whole cookbook by link | Only its person or a family owner can create the link |
+| SHR-7 | Links are read-only and can be turned off | A guest cannot change anything; a link that is off stops working at once |
+| SHR-8 | Guests do not see scans unless allowed | Off by default, because old cards can carry names and addresses |
+| SHR-9 | Easy for a guest | One tap opens a page with large text and a print button; a QR code can be printed |
 
 ### Importing
 
@@ -31,29 +69,22 @@ Each requirement has an ID that tests and pull requests refer to.
 | IMP-7 | A person checks every import | An import stays a draft until someone saves it, with the original beside the form |
 | IMP-8 | Failures are clear and lose nothing | The message says what to do, and the chosen files are still selected |
 | IMP-9 | Works with no AI model | Without one, scans can still be attached and the recipe typed in beside them |
+| IMP-10 | Choose where it goes | An import lands in the personal cookbook or a chosen family's |
 
-### Cookbook
+### Recipes
 
 | ID | Requirement | Done when |
 |---|---|---|
 | BOOK-1 | Write a recipe by hand | A recipe can be saved without any file |
-| BOOK-2 | Edit and delete | Deleting asks first, and removes scans nothing else uses |
+| BOOK-2 | Edit safely together | If someone else saved first, the app says so instead of overwriting |
 | BOOK-3 | Record whose recipe it is, and its story | Both show on the recipe |
-| BOOK-4 | Search | Finds by title, ingredient, person or tag |
+| BOOK-4 | Search | Finds by title, ingredient, person or tag, across the cookbooks a person can see |
 | BOOK-5 | Browse by tag | Choosing a tag shows only its recipes |
 | BOOK-6 | Keep the original | The scan is shown on the recipe page |
 | BOOK-7 | Print | A recipe prints cleanly without buttons or menus |
-| BOOK-8 | Take everything out | One download holds every recipe (schema.org Recipe format) and scan, readable without this app |
-| BOOK-9 | Put everything back | That download restores into an empty cookbook, on any supported database and storage |
-
-### Access
-
-| ID | Requirement | Done when |
-|---|---|---|
-| ACC-1 | Private to the family | Without signing in, no recipe, scan or API answers |
-| ACC-2 | One shared family password, plus your name | Recipes show who added them |
-| ACC-3 | Guessing is slowed down | Ten wrong tries block that address for 15 minutes |
-| ACC-4 | Access can be reset | Changing the password signs everyone out |
+| BOOK-8 | Take a cookbook out | One download holds its recipes (schema.org Recipe format) and scans, readable without this app |
+| BOOK-9 | Put it back | That download restores into a cookbook on any supported database and storage |
+| BOOK-10 | Undo a delete | A deleted recipe can be restored for 30 days |
 
 ### Hosting
 
@@ -65,7 +96,8 @@ Each requirement has an ID that tests and pull requests refer to.
 | HOST-4 | Choose the AI model, including free and local ones | Changing settings, not code, switches it |
 | HOST-5 | Support for another service can be added | It takes one new adapter that passes the shared tests, with no change to pages or rules |
 | HOST-6 | Wrong settings are caught early | The app names the setting to fix instead of failing later |
-| HOST-7 | Can run with no outside service | Docker with SQLite, a local folder and a local model needs no account anywhere |
+| HOST-7 | Can run with no outside service | Docker with SQLite, a local folder and a local model needs no outside account |
+| HOST-8 | Limit AI use | The host can set how many imports each person may run per day, because the host pays |
 
 #### What the MVP supports
 
@@ -89,20 +121,24 @@ Two or more real choices in each row show that the design is extendible. A plann
 
 ## Not in version 1
 
-Importing from web links, meal planning, shopping lists, nutrition, scaling quantities, comments and ratings, offline use, separate accounts and permissions, public sharing, and plugins installed while the app is running.
+Importing from web links, meal planning, shopping lists, nutrition, scaling quantities, comments and ratings, offline use, sign-in with Google or similar, email messages, public sign-up, keeping copied recipes in step, a full history of edits, and plugins installed while the app is running.
 
 ## Decisions
 
 Settled:
 
-- The project is public and MIT-licensed.
-- The database, scan storage and AI model are each the host's choice.
+| Decision | Why |
+|---|---|
+| Public project, MIT license | Simplest for others to use |
+| Database, scan storage and AI model are the host's choice | One app fits Vercel, Docker and more |
+| A host runs it for people they invite | No strangers to moderate or pay AI costs for |
+| Every family member can edit every family recipe | It is the family's cookbook |
+| Copies, not links, between cookbooks | A personal recipe can never be changed by someone else, and a family keeps its recipes when a person leaves. The cost is making a correction twice |
+| Only the host can create a password reset link | Whoever holds one could open that person's private cookbook, so family owners cannot |
 
 Still open. The spec assumes the recommended answer to each.
 
 | # | Question | Recommended | Alternative |
 |---|---|---|---|
-| D1 | How do people sign in? | One shared password (simple for grandparents) | Separate accounts, which allow removing one person |
-| D2 | Who can edit and delete? | Everyone signed in | Only the person who added it, or an admin |
-| D3 | Is SQLite the right second database for the MVP? | Yes: Docker then needs only one container | DynamoDB instead, which suits AWS but adds setup and cost to test |
-| D4 | Is anything on the "not in version 1" list essential? | No | Name it and it moves into the tables above |
+| D1 | Is SQLite the right second database for the MVP? | Yes: Docker then needs only one container | DynamoDB instead, which suits AWS but adds setup and cost to test |
+| D2 | Is anything on the "not in version 1" list essential? | No | Name it and it moves into the tables above |

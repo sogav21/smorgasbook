@@ -1,6 +1,6 @@
 # Family Cookbook
 
-An open source cookbook that each family runs for itself. Add a recipe by photographing the card or choosing a PDF, check what was read against the original, and keep both.
+A home for a family's recipes. Everyone has their own private cookbook, families build shared ones together, and anyone can be given a recipe with just a link. Add a recipe by photographing the card or choosing a PDF, check what was read against the original, and keep both.
 
 It is designed to run on Vercel or in Docker, with your choice of database, scan storage and AI model, including free and local ones.
 

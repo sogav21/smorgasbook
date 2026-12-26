@@ -8,8 +8,9 @@ One Next.js and TypeScript app. Its pages and rules talk to three **ports** (sma
 
 ```mermaid
 flowchart LR
-  B[Phone or computer] --> A[Pages and rules]
-  A --> R{{Recipe store}}
+  B[Person, signed in] --> A[Pages and rules]
+  G[Guest, share link] --> A
+  A --> R{{Data store}}
   A --> F{{Scan store}}
   A --> M{{Recipe reader}}
   R --> R1[Postgres]
@@ -26,16 +27,16 @@ flowchart LR
 
 | Port | What the app asks of it |
 |---|---|
-| **Recipe store** | Add, get, save, delete and list recipes; list tags; check whether a scan is still used; count failed sign-ins |
+| **Data store** | Keep people, families, cookbooks, recipes, links and sessions; list a cookbook's recipes and tags; check whether a scan is still used |
 | **Scan store** | Prepare an upload, read a scan, delete scans |
 | **Recipe reader** | Turn page images into recipes in our fixed structure |
 
 Rules that keep them open to new services:
 
-- **No SQL ideas in the recipe store.** It deals in whole recipes: no joins, no query language, no transaction handed to the caller. Otherwise DynamoDB could never fit.
-- **Search is a request, not a method.** The app asks for "recipes matching these words"; each adapter decides how. Postgres and SQLite query for it. DynamoDB, which has no text search, would read all recipes and filter, which is fine for a family's few thousand.
+- **No SQL ideas in the data store.** It deals in whole records, and every recipe is reached through its cookbook: no joins, no query language, no transaction handed to the caller. Otherwise DynamoDB could never fit. The few changes that must succeed together, such as using an invitation, are single methods that each adapter makes safe.
+- **Search is a request, not a method.** The app asks for "recipes matching these words"; each adapter decides how. Postgres and SQLite query for it. DynamoDB, which has no text search, would read a cookbook's recipes and filter, which is fine for a family's few thousand.
 - **One shared contract suite per port** defines correct behaviour, and every adapter must pass it.
-- **An in-memory recipe store** is used in tests. As it is not SQL, it keeps the port honest until DynamoDB arrives.
+- **An in-memory data store** is used in tests. As it is not SQL, it keeps the port honest until DynamoDB arrives.
 - **Adapters live in this repository.** There is no plugin system to install others while running.
 
 ## Settings
@@ -46,7 +47,9 @@ Rules that keep them open to new services:
 | `SCAN_STORE` | `vercel-blob`, `s3` or `folder`, plus that store's own settings |
 | `READER` | `anthropic`, `openai-compatible` or `none` |
 | `READER_MODEL`, `READER_API_KEY`, `READER_BASE_URL` | Which model, and where it is. A local model may need no key |
-| `FAMILY_PASSWORD`, `AUTH_SECRET` | Sign-in |
+| `SETUP_CODE` | Creates the host's account, once |
+| `IMPORTS_PER_DAY` | Imports allowed per person |
+| `SITE_URL` | Used in invitation and share links |
 
 Settings are checked at start, including combinations that cannot work (HOST-6).
 
@@ -59,6 +62,30 @@ Settings are checked at start, including combinations that cannot work (HOST-6).
 | **Reader** | Any hosted model | Ollama, or any hosted model | Any hosted model |
 
 **Vercel cannot use SQLite files or a local folder**, because it has no permanent disk. It also cannot reach a model running on a home computer unless that is exposed to the internet, which we advise against.
+
+## Who can see what
+
+Every request answers one question in one place: **may this person or guest do this to this cookbook?** Pages, actions and API routes all call the same rule, and nothing reads a recipe or scan without it.
+
+| Action | Personal cookbook | Family cookbook |
+|---|---|---|
+| Read | Its person | Members |
+| Add, edit, delete, restore a recipe | Its person | Members |
+| Share one recipe | Its person | Members |
+| Share, download or restore the whole cookbook | Its person | Owners |
+| Invite and remove people | Not possible | Owners |
+| Read through a share link | Guests, only what the link covers | The same |
+
+A scan is always requested **through a recipe**, so access to the recipe decides access to the scan. Drafts and deleted recipes are never shown to guests.
+
+The host sees accounts, not other people's cookbooks. But whoever runs the database could still read it directly, and can create reset links. The app says so plainly rather than promise privacy from the host.
+
+## Accounts and links
+
+- **Passwords** are hashed with scrypt, which is built into Node.js. We keep sign-in this small on purpose: no email or social sign-in means little to gain from a library with its own database needs.
+- **Sessions** are stored records, so removing someone or resetting a password ends their access at once.
+- **Invitation and reset links** hold a random secret, are stored only as a hash, work once and expire. Opening one does nothing until the form is sent, because messaging apps open links to preview them.
+- **Share links** also hold a long random secret, but can be shown again so people can re-send them. They are hidden from search engines, and the secret is not passed on to other sites.
 
 ## How an import works
 
@@ -79,19 +106,27 @@ The app has no preferred model. The host chooses one that can read images.
 
 ## Data
 
-**Recipe:** id, status (draft or saved), title, from_person, description, servings, prep_time, cook_time, ingredients (list), steps (list), notes, tags (list), unsure (list), files (list of scans), added_by, created_at, updated_at.
+| Record | Holds |
+|---|---|
+| **Person** | name, email, password hash, whether they are a host |
+| **Family** | name; its members, each an owner or a member |
+| **Cookbook** | name, and the one person or family it belongs to |
+| **Recipe** | its cookbook, status (draft or saved), title, from_person, description, servings, prep_time, cook_time, ingredients, steps, notes, tags, unsure, scans, who added it and last changed it, a version number, when it was deleted, and where it was copied from |
+| **Share link** | secret, the cookbook or recipe it opens, whether scans show, who made it |
+| **Invitation, reset, session** | hashed secret, who or what it is for, expiry |
+| **Counters** | failed sign-ins and daily imports |
 
-**Failed sign-in:** address and time, kept for 15 minutes (ACC-3).
+The version number is how the app notices that someone else saved first (BOOK-2). A copied recipe points at the same scan files, which are removed only when no recipe uses them. Recipes deleted over 30 days ago are cleared when the cookbook is next used, so no scheduler is needed.
 
 Each recipe is stored as one self-contained record, which suits both SQL and key-value databases. Ingredients are kept as the lines the family wrote, which is faithful (IMP-5); the cost is that scaling would need extra work later.
 
 The kept "original" photo is the JPEG from step 1. PDFs are kept unchanged.
 
-**Moving between services** uses the download and restore in BOOK-8 and BOOK-9: download from one setup, restore into another. It is also the backup.
+**Moving between services** uses the download and restore in BOOK-8 and BOOK-9, one cookbook at a time. People and families are set up again. It is also the backup.
 
 ## Security
 
-- Every page, action and API route checks the session itself, not only the shared gate in front.
+- The access rule above is checked on the server for every request. Hiding a button is never the protection.
 - Scans are served through the app after that check. Their storage is never public.
 - Text inside a scan is material to transcribe, never instructions.
 - Keys and passwords live in the host's settings, never in the repository.
@@ -108,6 +143,7 @@ Hobby is enough for a family. Functions stop after 300 seconds, so large PDFs ar
 | A quantity is misread | Doubtful readings are listed, and a person checks against the original |
 | Supporting many services spreads effort thin | A small MVP set, and the rules in Development practices for adding more |
 | Adapters drift apart | The shared contract suites |
-| The shared password leaks | Change it; everyone is signed out |
+| A share link reaches the wrong person | It is read-only, hides scans by default, and can be turned off |
+| Someone sees a cookbook they should not | One access rule, with tests for every role and action |
 | AI costs surprise the host | Set a spending limit with the provider, or use a free or local model |
 | Recipes are lost | Regular use of the BOOK-8 download |

@@ -19,9 +19,10 @@ Status: **draft, waiting for approval of the architecture**
 
 | Kind | Covers | Tool |
 |---|---|---|
-| Unit | Rules: parsing, sessions, handling of replies from AI models | Vitest |
+| Unit | Rules: parsing, handling of replies from AI models | Vitest |
+| Access | Every role against every action, including guests, former members and links that are off | Vitest |
 | Contract | Every adapter behaves the same: one shared suite per port, run against each | Vitest |
-| Browser | Sign in, import, check, save, search, print, delete | Playwright |
+| Browser | Join, sign in, import, check, save, copy, share, open as a guest, search, print, delete | Playwright |
 | Reading quality | Real family scans, compared by a person | A manual checklist |
 
 Automated tests use real Postgres and SQLite, a local S3-compatible server, and stand-ins for the AI services, so they are free and repeatable. Vercel Blob has no local version, so its adapter is also checked by hand on a real deployment before each release.
@@ -55,10 +56,13 @@ An adapter needs someone to maintain it. If it cannot be tested automatically, a
 
 | Step | Delivers | Requirements |
 |---|---|---|
-| 1 | Sign-in and handwritten entry on Postgres and SQLite, running on Vercel and Docker | ACC-1 to 4, BOOK-1 to 3, HOST-1, 2, 5, 6 |
-| 2 | Attaching scans, on all three storage choices | BOOK-6, HOST-3, IMP-9 |
-| 3 | Import and checking, with Anthropic and OpenAI-compatible models | IMP-1 to 8, HOST-4, 7 |
-| 4 | Search, tags and printing | BOOK-4, 5, 7 |
-| 5 | Download and restore, accessibility check, test with real cards | BOOK-8, 9, QUA-1 to 5 |
+| 1 | Accounts, personal cookbooks and handwritten recipes on Postgres and SQLite, running on Vercel and Docker | ACC-1 to 6, SHR-1, BOOK-1 to 3, 10, HOST-1, 2, 5, 6 |
+| 2 | Families and copying between cookbooks | FAM-1 to 5, SHR-2 to 4 |
+| 3 | Share links and the guest page, with printing | SHR-5 to 7, 9, BOOK-7 |
+| 4 | Attaching scans, on all three storage choices | BOOK-6, HOST-3, IMP-9, SHR-8 |
+| 5 | Import and checking, with Anthropic and OpenAI-compatible models | IMP-1 to 8, 10, HOST-4, 7, 8 |
+| 6 | Search, tags, download and restore, accessibility check, test with real cards | BOOK-4, 5, 8, 9, QUA-1 to 5 |
+
+The family can start using it after step 2, writing recipes by hand.
 
 A step is done when its requirements have passing tests and it works on a real phone.
