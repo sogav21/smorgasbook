@@ -53,22 +53,27 @@ jobs:
 
   # Each builds the image for itself, which is faster than passing it on.
   stories:
-    name: stories in Docker (${{ matrix.browser }})
+    name: stories in Docker (${{ matrix.part }})
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        include:
+          - { part: others, browser: chromium }
+          - { part: postgres, browser: chromium }
+          - { part: iphone, browser: webkit }
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
     env:
       TEST_IMAGE: smorgasbook
-      TEST_ENGINE: ${{ matrix.browser }}
+      BROWSER: ${{ matrix.browser }}
+      TEST_PART: ${{ matrix.part }}
       TEST_POSTGRES_URL: postgres://postgres:postgres@localhost:5432/postgres
     services:
       postgres:
-        image: postgres:17
+        # Only the part that uses it: GitHub starts nothing without a name.
+        image: ${{ matrix.part == 'postgres' && 'postgres:17' || '' }}
         env:
           # Only for this throwaway database
           POSTGRES_PASSWORD: postgres
@@ -86,7 +91,7 @@ jobs:
           node-version-file: package.json
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell "$TEST_ENGINE"
+      - run: npx playwright install --with-deps --only-shell "$BROWSER"
       - run: npm run test:browser
 
   # The one name that main requires, however the parts above are split.
