@@ -48,6 +48,10 @@ Type checking in strict mode, unit, contract and browser tests, a production bui
 
 Each entry in the lists needs the words it matches, an amount or a range, and a source. An entry with no source is not merged. The examples in the requirements are illustrations until their entries are sourced.
 
+## Suggesting features
+
+Anyone can suggest a feature by opening an issue. It is accepted when it fits the vision in the requirements and someone will build and maintain it. An accepted feature gets requirement IDs before it gets code.
+
 ## Adding a service
 
 1. Open an issue that says who needs it.

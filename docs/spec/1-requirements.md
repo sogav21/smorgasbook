@@ -161,8 +161,9 @@ The app is in **beta** until 1.0.0, which is a long way off. The first release i
 | **0.5.0** | Search and tags |
 | **0.6.0** | Estimates for old measures, and US and metric amounts |
 | **0.7.0** | Old package sizes, and suggestions for missing times |
-| **After that** | Weekly plan and shopping list, then meal suggestions, then perhaps the pantry |
-| **1.0.0** | No new features: a promise of stability |
+| **Later 0.x releases** | Weekly plan and shopping list, then meal suggestions, then perhaps the pantry |
+| **1.0.0** | Stable and thoroughly tested |
+| **After 1.0.0** | New features as people suggest them, added without breaking what is there |
 
 The order matters more than the numbers, which may shift. This document specifies the releases up to 0.7.0. The planning features get their own requirements before they are built.
 
@@ -188,16 +189,10 @@ Settled:
 | Public project, MIT license | Simplest for others to use |
 | Database, scan storage and AI model are the host's choice | One app fits Vercel, Docker and more |
 | A host runs it for people they invite | No strangers to moderate or pay AI costs for |
+| SQLite is the second database, beside Postgres | Docker then needs only one container |
 | Start at 0.1.0 and stay in beta until 1.0.0 | Real use will teach us things, and we want room to change |
 | Meal planning joins this app after the cookbook releases | It needs the same families and recipes; two apps would mean two sign-ins and constant syncing |
 | Every family member can edit every family recipe | It is the family's cookbook |
 | Old wording is kept, with estimates beside it | The family wants its own recipe, but new cooks need help reading it |
 | Copies, not links, between cookbooks | A personal recipe can never be changed by someone else, and a family keeps its recipes when a person leaves. The cost is making a correction twice |
 | Only the host can create a password reset link | Whoever holds one could open that person's private cookbook, so family owners cannot |
-
-Still open. The spec assumes the recommended answer to each.
-
-| # | Question | Recommended | Alternative |
-|---|---|---|---|
-| D1 | Is SQLite the right second database to start with? | Yes: Docker then needs only one container | DynamoDB instead, which suits AWS but adds setup and cost to test |
-| D2 | Is anything on the "not planned" list essential? | No | Name it and it moves into the tables above |
