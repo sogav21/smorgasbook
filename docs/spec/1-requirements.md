@@ -87,6 +87,7 @@ The written words are always the recipe. Everything here is added beside them an
 | EST-8 | No suggestions where a guess could make someone ill | None for canning, preserving or curing; for meat, poultry, eggs and fish, the app points to official safe temperatures instead of a time alone |
 | EST-9 | Show US and metric amounts | A reader can switch between as written, US and metric |
 | EST-10 | Convert honestly | Cups become grams only for ingredients with a known weight, and millilitres otherwise |
+| EST-11 | Know measures from other countries | Swedish *deciliter*, *matsked*, *tesked* and *kryddmått*, imperial cups and pints, and French names such as *cuillère à soupe* are understood and converted |
 
 There are three kinds of help, shown differently because they deserve different trust:
 
@@ -95,6 +96,17 @@ There are three kinds of help, shown differently because they deserve different 
 | **Conversion** | 1 cup flour, 120 g | Arithmetic and a list of ingredient weights | Available to every reader |
 | **Estimate** | Butter the size of an egg, about 1/4 cup | A list of old measures | Shown once checked |
 | **Suggestion** | No time given, perhaps 35 to 45 minutes | The AI model's guess | Left out until accepted |
+
+### Languages
+
+Families cook in more than one language, so recipes do too.
+
+| ID | Requirement | Done when |
+|---|---|---|
+| LANG-1 | Keep a recipe in its own language | It is stored and shown as written, and the app knows which language it is |
+| LANG-2 | Offer a translation beside it | A person can ask for one; the original is always one tap away, for guests too |
+| LANG-3 | Check translations | A translation is marked as made by a machine until a person approves it, and its amounts, times and temperatures must match the original |
+| LANG-4 | Search without accents | "kottbullar" finds *köttbullar*, and "tourtiere" finds *tourtière* |
 
 ### Recipes
 
@@ -146,7 +158,7 @@ Two or more real choices in each row show that the design is extendible. A plann
 
 ## Not planned for the cookbook releases
 
-Importing from web links, meal planning and shopping lists (see the roadmap), nutrition, scaling quantities, comments and ratings, offline use, sign-in with Google or similar, email messages, public sign-up, keeping copied recipes in step, a full history of edits, and plugins installed while the app is running.
+Menus and buttons in languages other than English, importing from web links, meal planning and shopping lists (see the roadmap), nutrition, scaling quantities, comments and ratings, offline use, sign-in with Google or similar, email messages, public sign-up, keeping copied recipes in step, a full history of edits, and plugins installed while the app is running.
 
 ## Roadmap
 
@@ -158,9 +170,9 @@ The app is in **beta** until 1.0.0, which is a long way off. The first release i
 | **0.2.0** | Share links, the guest page and printing |
 | **0.3.0** | Original scans attached to recipes |
 | **0.4.0** | Import from photos and PDFs |
-| **0.5.0** | Search and tags |
-| **0.6.0** | Estimates for old measures, and US and metric amounts |
-| **0.7.0** | Old package sizes, and suggestions for missing times |
+| **0.5.0** | Search and tags, ignoring accents |
+| **0.6.0** | Estimates for old measures, and US, metric and other countries' measures |
+| **0.7.0** | Old package sizes, suggestions for missing times, and translations |
 | **Later 0.x releases** | Weekly plan and shopping list, then meal suggestions, then perhaps the pantry |
 | **1.0.0** | Stable and thoroughly tested |
 | **After 1.0.0** | New features as people suggest them, added without breaking what is there |
@@ -193,6 +205,7 @@ Settled:
 | Start at 0.1.0 and stay in beta until 1.0.0 | Real use will teach us things, and we want room to change |
 | Meal planning joins this app after the cookbook releases | It needs the same families and recipes; two apps would mean two sign-ins and constant syncing |
 | Every family member can edit every family recipe | It is the family's cookbook |
+| The project is called Smorgasbook | A *smörgåsbord* has a little of everything, from everyone at the table |
 | Old wording is kept, with estimates beside it | The family wants its own recipe, but new cooks need help reading it |
 | Copies, not links, between cookbooks | A personal recipe can never be changed by someone else, and a family keeps its recipes when a person leaves. The cost is making a correction twice |
 | Only the host can create a password reset link | Whoever holds one could open that person's private cookbook, so family owners cannot |

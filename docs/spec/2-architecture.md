@@ -35,6 +35,7 @@ Rules that keep them open to new services:
 
 - **No SQL ideas in the data store.** It deals in whole records, and every recipe is reached through its cookbook: no joins, no query language, no transaction handed to the caller. Otherwise DynamoDB could never fit. The few changes that must succeed together, such as using an invitation, are single methods that each adapter makes safe.
 - **Search is a request, not a method.** The app asks for "recipes matching these words"; each adapter decides how. Postgres and SQLite query for it. DynamoDB, which has no text search, would read a cookbook's recipes and filter, which is fine for a family's few thousand.
+- **Accents are handled by the app, not the database.** The app stores a plain version of each recipe's words for searching (LANG-4), so every database finds the same recipes. Letters such as *ø* and *æ*, which are not simply a letter with a mark, get their own rules.
 - **One shared contract suite per port** defines correct behaviour, and every adapter must pass it.
 - **An in-memory data store** is used in tests. As it is not SQL, it keeps the port honest until DynamoDB arrives.
 - **Adapters live in this repository.** There is no plugin system to install others while running.
@@ -101,8 +102,12 @@ The host sees accounts, not other people's cookbooks. But whoever runs the datab
 - **The model only points.** During an import it may say that a phrase means a certain entry in the list, which helps with odd spellings and other languages. The amount still comes from the list. Recipes typed in by hand, or read with no model, are matched by the words alone.
 - **Some entries are ranges.** Teacups and "hot ovens" varied, so the app does not pretend to be exact.
 - **Suggestions come from the model** and are the only numbers that do. They are kept apart from the transcription, so a guess can never pass for something Grandma wrote. EST-8 is enforced by the app after the model answers, not only requested in the prompt. If the app cannot tell what kind of recipe it is, it suggests nothing.
-- **Conversions are worked out when shown** and never stored. A recipe records which cup it means (US, metric or imperial), and US is assumed unless someone changes it.
+- **Conversions are worked out when shown** and never stored. A recipe records whose measures it uses (US, metric, imperial or Swedish), because cups, pints and spoons differ. The app suggests this from the recipe's language and words, and otherwise assumes US until someone changes it.
 - **When a line is edited,** its estimate is matched again and shown for checking, so an old number never sits beside new words. An amount a person entered is kept but flagged.
+
+## Translations
+
+A translation is stored beside the original and never replaces it. It is made only when someone asks, by the same AI model that reads scans, so it needs a model to be set up. The app compares every number in the translation with the original and rejects one that differs. Editing the original marks its translation as out of date.
 
 ## Models
 
@@ -120,7 +125,7 @@ The app has no preferred model. The host chooses one that can read images.
 | **Person** | name, email, password hash, whether they are a host |
 | **Family** | name; its members, each an owner or a member |
 | **Cookbook** | name, and the one person or family it belongs to |
-| **Recipe** | its cookbook, status (draft or saved), title, from_person, description, servings, prep_time, cook_time, ingredients, steps, notes, tags, unsure, which cup it uses, scans, who added it and last changed it, a version number, when it was deleted, and where it was copied from |
+| **Recipe** | its cookbook, status (draft or saved), title, from_person, description, servings, prep_time, cook_time, ingredients, steps, notes, tags, unsure, its language and translations, which country's measures it uses, scans, who added it and last changed it, a version number, when it was deleted, and where it was copied from |
 | **Share link** | secret, the cookbook or recipe it opens, whether scans show, who made it |
 | **Invitation, reset, session** | hashed secret, who or what it is for, expiry |
 | **Counters** | failed sign-ins and daily imports |
