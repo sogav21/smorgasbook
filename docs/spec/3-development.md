@@ -19,7 +19,7 @@ Status: **draft, waiting for approval of the architecture**
 
 | Kind | Covers | Tool |
 |---|---|---|
-| Unit | Rules: parsing, sessions, handling of replies from Claude | Vitest |
+| Unit | Rules: parsing, sessions, handling of replies from AI models | Vitest |
 | Contract | Every adapter behaves the same: one shared suite per port, run against each | Vitest |
 | Browser | Sign in, import, check, save, search, print, delete | Playwright |
 | Reading quality | Real family scans, compared by a person | A manual checklist |
@@ -49,7 +49,7 @@ Type checking in strict mode, unit, contract and browser tests, a production bui
 3. Run the shared contract suite against it in CI.
 4. Document its settings and limits.
 
-An adapter that cannot be tested automatically, or that nobody will maintain, is not merged.
+An adapter needs someone to maintain it. If it cannot be tested automatically, as with Vercel Blob, that person also checks it by hand before each release.
 
 ## Build order
 
