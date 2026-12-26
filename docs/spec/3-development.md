@@ -8,6 +8,23 @@ Status: **draft, waiting for approval of the architecture**
 2. Name the requirement IDs in each pull request and in the tests that prove them.
 3. Build only what a requirement asks for.
 
+## Tech stack
+
+| Part | Choice | Why |
+|---|---|---|
+| Language | TypeScript in strict mode, no `any` | Mistakes show up before anyone cooks from them |
+| Runtime | The current long-term support version of Node.js | Same on Vercel and in Docker |
+| App | Next.js and React | Pages and server code in one project |
+| Checking data | Zod | One definition gives both the check and the type |
+| SQL databases | Kysely | One set of typed queries for Postgres and SQLite, with migrations |
+| Styling | Plain CSS with shared variables | Little to learn, nothing to keep up with |
+| AI models | The official Anthropic and OpenAI libraries, inside their adapters | They handle retries and errors |
+| Tests | Vitest, Playwright, axe | Rules, browser and accessibility |
+| Code checks | ESLint, Prettier, Knip | Rules, layout and unused code |
+| Packages | npm, with a lock file | Comes with Node.js |
+
+A new dependency needs a reason in its pull request: what it saves, who maintains it, and its license.
+
 ## Workflow
 
 - `main` holds finished work that may not be released yet. Families run releases, not `main`.
@@ -34,19 +51,60 @@ Stand-ins cannot show how well handwriting is read. Before 0.4.0, and whenever t
 
 ## Every pull request must pass
 
-Type checking in strict mode, unit, contract and browser tests, a production build and a Docker image build, all run by GitHub Actions. Dependabot reports vulnerable packages.
+- Prettier, ESLint, Knip and strict type checking
+- Unit, access, contract and browser tests, with at least 80% of `core/` and `adapters/` covered
+- Automated accessibility checks on every page
+- A production build and a Docker image build
+- CodeQL for security mistakes, and a scan for secrets
+
+GitHub Actions runs them all, and Dependabot reports vulnerable packages.
 
 ## Code
 
-- Prefer the simplest code that meets the requirement, and few dependencies.
+### Structure
+
+| Folder | Holds | May use |
+|---|---|---|
+| `core/` | Rules and ports, such as who may see a recipe | Nothing but itself and Zod |
+| `adapters/` | Databases, storage and AI models | `core/` |
+| `app/` | Pages, actions and routes | `core/`, and adapters only where they are chosen at start |
+
+Dependencies point inward, and ESLint enforces it. Pages and routes stay thin: check the input, call a rule in `core/`, show the result.
+
+### Clean code
+
+- Prefer the simplest code that meets the requirement. Do not build for a need nobody has yet.
+- Name things with the words in the spec: *cookbook*, *recipe*, *scan*, *member*, *guest*. One word per idea, everywhere.
+- One job per function and one idea per file. Rules are plain functions that do not read or write anything themselves.
+- Repeat something twice before sharing it. The wrong shared code costs more than a copy.
+- Comments say why, not what.
+- Leave code you touch a little better, but keep unrelated clean-up in its own pull request.
+
+### Safety
+
 - Validate everything that arrives from a browser or an AI model.
-- Pages and rules use the ports only. Only an adapter may import a database, storage or AI library.
-- Show the family messages they can act on; keep technical details in the logs.
+- Show people messages they can act on, and keep technical details in the logs. Never hide an error silently.
+- Never log recipes, scans, email addresses, passwords or link secrets.
+- Send nothing home: no usage tracking.
 - Database changes live with their adapter and are safe to run twice. Previews must not use the family's real database.
 
-## Adding a measure
+## Documentation
 
-Each entry in the lists needs the words it matches, an amount or a range, and a source. An entry with no source is not merged. The examples in the requirements are illustrations until their entries are sourced.
+| What | Where | For |
+|---|---|---|
+| **TSDoc comments** | On every port, and everything `core/` exports | Contributors |
+| **Decision records** | `docs/decisions/`, one short page each: the situation, the choice, the consequences | Anyone asking "why?" |
+| **Host guide** | `docs/hosting/`: Vercel, Docker, settings, backup, upgrades | Hosts |
+| **`CONTRIBUTING.md`, `SECURITY.md`, code of conduct** | Top of the repository | Contributors, and people reporting a security problem privately |
+| **`AGENTS.md`** | Top of the repository | AI coding tools, which follow the same rules and reviews as people |
+
+TSDoc is the TypeScript form of JSDoc. TypeScript already states the types, so a comment says what the types cannot: what the thing is for, units, what an empty result means, and which errors to expect. A comment that only repeats the name is left out. ESLint checks that they are present and well formed.
+
+## API and OpenAPI
+
+The web pages call the server directly, so the app needs no public API yet, and its internal routes may change at any time.
+
+A public API comes in a later 0.x release, for uses such as a phone app or home automation. It will have an **OpenAPI** description, generated from the same Zod definitions that check each request, so the two cannot disagree. CI will fail if a change breaks the API without a note under **Breaking changes**. Keeping the rules in `core/` means the API can be added without rewriting them.
 
 ## Suggesting features
 
