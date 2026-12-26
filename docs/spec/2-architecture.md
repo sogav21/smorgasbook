@@ -95,6 +95,15 @@ The host sees accounts, not other people's cookbooks. But whoever runs the datab
 4. The reply is checked against a schema. If it does not fit, the model gets one chance to correct it, then the family sees a clear error. This matters most for smaller models.
 5. Each recipe is saved as a draft with its scans, and a person checks it (IMP-7).
 
+## Estimates, suggestions and conversions
+
+- **Known measures come from lists in this repository, not from the model.** The lists cover old measures, oven wording, package sizes and ingredient weights, and every entry names its source. The same words always give the same answer, and it can be tested.
+- **The model only points.** During an import it may say that a phrase means a certain entry in the list, which helps with odd spellings and other languages. The amount still comes from the list. Recipes typed in by hand, or read with no model, are matched by the words alone.
+- **Some entries are ranges.** Teacups and "hot ovens" varied, so the app does not pretend to be exact.
+- **Suggestions come from the model** and are the only numbers that do. They are kept apart from the transcription, so a guess can never pass for something Grandma wrote. EST-8 is enforced by the app after the model answers, not only requested in the prompt. If the app cannot tell what kind of recipe it is, it suggests nothing.
+- **Conversions are worked out when shown** and never stored. A recipe records which cup it means (US, metric or imperial), and US is assumed unless someone changes it.
+- **When a line is edited,** its estimate is matched again and shown for checking, so an old number never sits beside new words. An amount a person entered is kept but flagged.
+
 ## Models
 
 The app has no preferred model. The host chooses one that can read images.
@@ -111,14 +120,14 @@ The app has no preferred model. The host chooses one that can read images.
 | **Person** | name, email, password hash, whether they are a host |
 | **Family** | name; its members, each an owner or a member |
 | **Cookbook** | name, and the one person or family it belongs to |
-| **Recipe** | its cookbook, status (draft or saved), title, from_person, description, servings, prep_time, cook_time, ingredients, steps, notes, tags, unsure, scans, who added it and last changed it, a version number, when it was deleted, and where it was copied from |
+| **Recipe** | its cookbook, status (draft or saved), title, from_person, description, servings, prep_time, cook_time, ingredients, steps, notes, tags, unsure, which cup it uses, scans, who added it and last changed it, a version number, when it was deleted, and where it was copied from |
 | **Share link** | secret, the cookbook or recipe it opens, whether scans show, who made it |
 | **Invitation, reset, session** | hashed secret, who or what it is for, expiry |
 | **Counters** | failed sign-ins and daily imports |
 
 The version number is how the app notices that someone else saved first (BOOK-2). A copied recipe points at the same scan files, which are removed only when no recipe uses them. Recipes deleted over 30 days ago are cleared when the cookbook is next used, so no scheduler is needed.
 
-Each recipe is stored as one self-contained record, which suits both SQL and key-value databases. Ingredients are kept as the lines the family wrote, which is faithful (IMP-5); the cost is that scaling would need extra work later.
+Each recipe is stored as one self-contained record, which suits both SQL and key-value databases. Each ingredient and step is kept as the line the family wrote (IMP-5). A line may also carry one or more estimates or suggestions: the amount, its kind, and the list entry or person it came from.
 
 The kept "original" photo is the JPEG from step 1. PDFs are kept unchanged.
 
@@ -140,6 +149,7 @@ Hobby is enough for a family. Functions stop after 300 seconds, so large PDFs ar
 
 | Risk | Answer |
 |---|---|
+| An estimate or suggestion is wrong | It is marked, checked by a person, and never replaces the written words |
 | A quantity is misread | Doubtful readings are listed, and a person checks against the original |
 | Supporting many services spreads effort thin | A small MVP set, and the rules in Development practices for adding more |
 | Adapters drift apart | The shared contract suites |

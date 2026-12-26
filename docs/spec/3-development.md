@@ -20,6 +20,7 @@ Status: **draft, waiting for approval of the architecture**
 | Kind | Covers | Tool |
 |---|---|---|
 | Unit | Rules: parsing, handling of replies from AI models | Vitest |
+| Measures | Every list entry has a source; known phrases match, vague ones do not; unsafe suggestions are blocked | Vitest |
 | Access | Every role against every action, including guests, former members and links that are off | Vitest |
 | Contract | Every adapter behaves the same: one shared suite per port, run against each | Vitest |
 | Browser | Join, sign in, import, check, save, copy, share, open as a guest, search, print, delete | Playwright |
@@ -43,6 +44,10 @@ Type checking in strict mode, unit, contract and browser tests, a production bui
 - Show the family messages they can act on; keep technical details in the logs.
 - Database changes live with their adapter and are safe to run twice. Previews must not use the family's real database.
 
+## Adding a measure
+
+Each entry in the lists needs the words it matches, an amount or a range, and a source. An entry with no source is not merged. The examples in the requirements are illustrations until their entries are sourced.
+
 ## Adding a service
 
 1. Open an issue that says who needs it.
@@ -61,7 +66,8 @@ An adapter needs someone to maintain it. If it cannot be tested automatically, a
 | 3 | Share links and the guest page, with printing | SHR-5 to 7, 9, BOOK-7 |
 | 4 | Attaching scans, on all three storage choices | BOOK-6, HOST-3, IMP-9, SHR-8 |
 | 5 | Import and checking, with Anthropic and OpenAI-compatible models | IMP-1 to 8, 10, HOST-4, 7, 8 |
-| 6 | Search, tags, download and restore, accessibility check, test with real cards | BOOK-4, 5, 8, 9, QUA-1 to 5 |
+| 6 | Estimates, suggestions and conversions | EST-1 to 10 |
+| 7 | Search, tags, download and restore, accessibility check, test with real cards | BOOK-4, 5, 8, 9, QUA-1 to 5 |
 
 The family can start using it after step 2, writing recipes by hand.
 

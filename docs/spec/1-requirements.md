@@ -64,12 +64,37 @@ Each requirement has an ID that tests and pull requests refer to.
 | IMP-2 | Import from PDFs, typed or scanned | Both kinds become draft recipes |
 | IMP-3 | One recipe can span several files | The front and back of a card become one recipe |
 | IMP-4 | One upload can hold several recipes | A PDF with three recipes makes three drafts |
-| IMP-5 | Transcribe, don't rewrite | Wording, quantities and units match the source; missing details stay missing |
+| IMP-5 | Transcribe, don't rewrite | Wording, quantities and units match the source; missing details stay missing in the transcription |
 | IMP-6 | Point out doubtful readings | A smudged "1/2" or "1 1/2" is listed for checking |
 | IMP-7 | A person checks every import | An import stays a draft until someone saves it, with the original beside the form |
 | IMP-8 | Failures are clear and lose nothing | The message says what to do, and the chosen files are still selected |
 | IMP-9 | Works with no AI model | Without one, scans can still be attached and the recipe typed in beside them |
 | IMP-10 | Choose where it goes | An import lands in the personal cookbook or a chosen family's |
+
+### Old measures and missing details
+
+The written words are always the recipe. Everything here is added beside them and never replaces them.
+
+| ID | Requirement | Done when |
+|---|---|---|
+| EST-1 | Explain old measures | "Butter the size of an egg" also shows an amount, marked as an estimate, on screen and in print |
+| EST-2 | Only known measures | A measure is explained only if it is in the app's own list; "to taste" and "flour until stiff" are left alone |
+| EST-3 | Explain oven wording | "Slow oven" also shows a temperature range |
+| EST-4 | Explain old package sizes | "A No. 2 can" also shows a size |
+| EST-5 | A person checks them | During review, each one can be kept, changed or removed |
+| EST-6 | Family knowledge wins | An amount a person enters replaces the estimate and shows who gave it |
+| EST-7 | Suggest a missing time or temperature | Offered during review as a suggestion, and left out unless a person accepts it |
+| EST-8 | No suggestions where a guess could make someone ill | None for canning, preserving or curing; for meat, poultry, eggs and fish, the app points to official safe temperatures instead of a time alone |
+| EST-9 | Show US and metric amounts | A reader can switch between as written, US and metric |
+| EST-10 | Convert honestly | Cups become grams only for ingredients with a known weight, and millilitres otherwise |
+
+There are three kinds of help, shown differently because they deserve different trust:
+
+| Kind | Example | Where it comes from | Default |
+|---|---|---|---|
+| **Conversion** | 1 cup flour, 120 g | Arithmetic and a list of ingredient weights | Available to every reader |
+| **Estimate** | Butter the size of an egg, about 1/4 cup | A list of old measures | Shown once checked |
+| **Suggestion** | No time given, perhaps 35 to 45 minutes | The AI model's guess | Left out until accepted |
 
 ### Recipes
 
@@ -154,6 +179,7 @@ Settled:
 | A host runs it for people they invite | No strangers to moderate or pay AI costs for |
 | Meal planning joins this app after version 1 | It needs the same families and recipes; two apps would mean two sign-ins and constant syncing |
 | Every family member can edit every family recipe | It is the family's cookbook |
+| Old wording is kept, with estimates beside it | The family wants its own recipe, but new cooks need help reading it |
 | Copies, not links, between cookbooks | A personal recipe can never be changed by someone else, and a family keeps its recipes when a person leaves. The cost is making a correction twice |
 | Only the host can create a password reset link | Whoever holds one could open that person's private cookbook, so family owners cannot |
 
