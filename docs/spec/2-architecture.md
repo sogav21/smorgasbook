@@ -1,6 +1,6 @@
 # 2. Architecture
 
-Status: **draft, waiting for approval of the requirements**
+Status: **agreed**. Change it by pull request.
 
 ## Overview
 

@@ -1,6 +1,6 @@
 # 3. Development practices
 
-Status: **draft, waiting for approval of the architecture**
+Status: **agreed**. Change it by pull request.
 
 ## The spec comes first
 
@@ -63,7 +63,7 @@ GitHub Actions runs them all, and Dependabot reports vulnerable packages.
 
 ### Repository layout
 
-One app in one package. A monorepo would add tooling with nothing to share between packages; if a phone app or a second program arrives, `core/` can become its own package.
+One app in one package. A monorepo would add tooling with nothing to share between packages; see [decision 1](../decisions/0001-one-package.md) for when that would change.
 
 ```text
 smorgasbook/

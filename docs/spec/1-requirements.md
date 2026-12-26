@@ -1,6 +1,6 @@
 # 1. Requirements
 
-Status: **draft, waiting for approval**
+Status: **agreed**. Change it by pull request.
 
 ## Vision
 
