@@ -12,36 +12,53 @@ Status: **draft, waiting for approval of the architecture**
 
 - `main` is what the family uses. Vercel deploys it on every merge.
 - Work happens on short branches, each with a pull request.
-- **The owner squash-merges on GitHub**, so the commit on `main` carries the owner's name. Hobby may refuse to deploy commits by anyone else, including Claude, from a private repository. This also means previews of Claude's branches may not deploy, so check those locally.
+- The owner reviews and squash-merges on GitHub. Nobody else merges.
+- The repository is public, so it never holds family recipes, real scans, passwords or keys. Test files are made up for the purpose, and secret scanning is on.
 
 ## Testing
 
 | Kind | Covers | Tool |
 |---|---|---|
 | Unit | Rules: parsing, sessions, handling of replies from Claude | Vitest |
+| Contract | Every adapter behaves the same: one shared suite per port, run against each | Vitest |
 | Browser | Sign in, import, check, save, search, print, delete | Playwright |
 | Reading quality | Real family scans, compared by a person | A manual checklist |
 
-Automated tests use a real Postgres and a stand-in for Claude, so they are free and repeatable. The stand-in cannot show how well handwriting is read. Before release, import at least five of the hardest real cards and check every quantity.
+Automated tests use real Postgres and SQLite, a local S3-compatible server, and stand-ins for the AI services, so they are free and repeatable. Vercel Blob has no local version, so its adapter is also checked by hand on a real deployment before each release.
+
+The browser tests run on two setups: Postgres with S3-compatible storage, and SQLite with a local folder.
+
+Stand-ins cannot show how well handwriting is read. Before release, import at least five of the hardest real cards with one paid and one free model, and check every quantity. The README lists the models tried and how they did.
 
 ## Every pull request must pass
 
-Type checking in strict mode, unit tests, browser tests and a production build, all run by GitHub Actions. Dependabot reports vulnerable packages.
+Type checking in strict mode, unit, contract and browser tests, a production build and a Docker image build, all run by GitHub Actions. Dependabot reports vulnerable packages.
 
 ## Code
 
 - Prefer the simplest code that meets the requirement, and few dependencies.
-- Validate everything that arrives from a browser or from Claude.
+- Validate everything that arrives from a browser or an AI model.
+- Pages and rules use the ports only. Only an adapter may import a database, storage or AI library.
 - Show the family messages they can act on; keep technical details in the logs.
-- Database changes live in the repository and are safe to run twice. Previews must not use the family's real database.
+- Database changes live with their adapter and are safe to run twice. Previews must not use the family's real database.
+
+## Adding a service
+
+1. Open an issue that says who needs it.
+2. Write one adapter for the port, and add it to the settings list.
+3. Run the shared contract suite against it in CI.
+4. Document its settings and limits.
+
+An adapter that cannot be tested automatically, or that nobody will maintain, is not merged.
 
 ## Build order
 
 | Step | Delivers | Requirements |
 |---|---|---|
-| 1 | Sign-in and handwritten entry, deployed | ACC-1 to 4, BOOK-1 to 3 |
-| 2 | Import and checking | IMP-1 to 8, BOOK-6 |
-| 3 | Search, tags and printing | BOOK-4, 5, 7 |
-| 4 | Download everything, accessibility check, test with real cards | BOOK-8, QUA-1 to 5 |
+| 1 | Sign-in and handwritten entry on Postgres and SQLite, running on Vercel and Docker | ACC-1 to 4, BOOK-1 to 3, HOST-1, 2, 5, 6 |
+| 2 | Attaching scans, on all three storage choices | BOOK-6, HOST-3, IMP-9 |
+| 3 | Import and checking, with Anthropic and OpenAI-compatible models | IMP-1 to 8, HOST-4, 7 |
+| 4 | Search, tags and printing | BOOK-4, 5, 7 |
+| 5 | Download and restore, accessibility check, test with real cards | BOOK-8, 9, QUA-1 to 5 |
 
 A step is done when its requirements have passing tests and it works on a real phone.
