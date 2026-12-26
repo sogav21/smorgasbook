@@ -1,6 +1,6 @@
 # 1. Requirements
 
-Status: **draft, waiting for approval**
+Status: **agreed**. Change it by pull request.
 
 ## Vision
 
@@ -158,7 +158,7 @@ Two or more real choices in each row show that the design is extendible. A plann
 
 ## Not planned for the cookbook releases
 
-Menus and buttons in languages other than English, importing from web links, meal planning and shopping lists (see the roadmap), nutrition, scaling quantities, comments and ratings, offline use, sign-in with Google or similar, email messages, public sign-up, keeping copied recipes in step, a full history of edits, and plugins installed while the app is running.
+Menus and buttons in languages other than English, importing from web links, a public API, meal planning and shopping lists (see the roadmap), nutrition, scaling quantities, comments and ratings, offline use, sign-in with Google or similar, email messages, public sign-up, keeping copied recipes in step, a full history of edits, and plugins installed while the app is running.
 
 ## Roadmap
 
@@ -173,11 +173,11 @@ The app is in **beta** until 1.0.0, which is a long way off. The first release i
 | **0.5.0** | Search and tags, ignoring accents |
 | **0.6.0** | Estimates for old measures, and US, metric and other countries' measures |
 | **0.7.0** | Old package sizes, suggestions for missing times, and translations |
-| **Later 0.x releases** | Weekly plan and shopping list, then meal suggestions, then perhaps the pantry |
+| **Later 0.x releases** | Weekly plan and shopping list, meal suggestions, a public API, and perhaps the pantry |
 | **1.0.0** | Stable and thoroughly tested |
 | **After 1.0.0** | New features as people suggest them, added without breaking what is there |
 
-The order matters more than the numbers, which may shift. This document specifies the releases up to 0.7.0. The planning features get their own requirements before they are built.
+The order matters more than the numbers, which may shift. This document specifies the releases up to 0.7.0. The planning features and the API get their own requirements before they are built.
 
 **1.0.0 is ready when** several families have used the app for months, at least one of them not ours; upgrades have gone smoothly for several releases in a row; the settings, download format and adapter ports have stopped changing; and access rules have had an independent security review.
 
