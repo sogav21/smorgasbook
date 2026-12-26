@@ -45,7 +45,8 @@ Write the answers under **Security** in the pull request. Fix a security problem
 - Make a data store change in every adapter, and in the shared contract suite.
 - Test behaviour, including failures. Name the requirement ID in the test.
 - Use the spec's words for things: *cookbook*, *recipe*, *scan*, *member*, *guest*.
-- Add a line to `CHANGELOG.md` for anything a family or host would notice, and list breaking changes as such.
+- Write the repository for developers: README, changelog, documents and pull requests. Write the app itself for families, in plain words.
+- Leave `CHANGELOG.md` alone. It is written from [pull request titles](CONTRIBUTING.md#titles).
 - Record a lasting technical choice in `docs/decisions/`.
 - Say plainly what you did not test or could not finish.
 
@@ -63,7 +64,7 @@ Write the answers under **Security** in the pull request. Fix a security problem
 
 ## Pull requests
 
-Work on a short branch and keep to one purpose. Say what changed, why, which requirement IDs it covers and how it was tested. Changes to sign-in, access, links or uploads also need a security review.
+Work on a short branch and keep to one purpose. Start the title with a [type](CONTRIBUTING.md#titles), such as `feat:` or `fix:`. Say what changed, why, which requirement IDs it covers and how it was tested. Changes to sign-in, access, links or uploads also need a security review.
 
 ## Commands
 
