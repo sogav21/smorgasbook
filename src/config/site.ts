@@ -1,4 +1,6 @@
 import { Accounts } from "../core/accounts/accounts";
+import { Families } from "../core/families/families";
+import { Cookbooks } from "../core/recipes/cookbooks";
 import { openDataStore } from "./open-data-store";
 import { readSettings, type Settings } from "./settings";
 
@@ -6,6 +8,8 @@ import { readSettings, type Settings } from "./settings";
 export interface Site {
   settings: Settings;
   accounts: Accounts;
+  families: Families;
+  cookbooks: Cookbooks;
 }
 
 // Kept on `globalThis` because, in development, Next.js loads this file again
@@ -30,5 +34,10 @@ async function build(): Promise<Site> {
   const settings = readSettings(process.env);
   const store = await openDataStore(settings.database);
   const { setupCode } = settings;
-  return { settings, accounts: new Accounts(store, { setupCode }) };
+  return {
+    settings,
+    accounts: new Accounts(store, { setupCode }),
+    families: new Families(store),
+    cookbooks: new Cookbooks(store),
+  };
 }
