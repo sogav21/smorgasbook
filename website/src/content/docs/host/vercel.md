@@ -32,7 +32,18 @@ Add it in the project's settings, under Domains. Then set `SITE_URL` to it, such
 
 ## Previews
 
-Vercel also builds a preview of other branches. Leave `DATABASE_URL` out of the Preview environment, so that unfinished work can never touch your family's recipes. Previews then show that the setting is missing, as they should.
+Vercel also builds a preview of other branches. Leave `DATABASE_URL` out of the Preview environment, so that unfinished work can never touch your family's recipes. Previews then show that the setting is missing.
+
+If you want to try a change before release, make a second, empty project at Neon. Never copy or restore your real database there. Use made-up recipes for testing.
+
+In Vercel, add both of these under Environment Variables for **Preview only**:
+
+- `DATABASE_URL`: the connection string from the new Neon project.
+- `SETUP_CODE`: a fresh setup code made the same way as above. Keep both values secret.
+
+Redeploy the preview, open `/setup` at its preview address, and use the new code to create a test account. Then remove `SETUP_CODE` from the Preview environment.
+
+By default, visitors need to sign in to Vercel to open a preview, so you can't test share links the way a guest would.
 
 ## Back up
 
